@@ -418,6 +418,34 @@
   $('closeSheet').addEventListener('click', closeSheet);
   backdrop.addEventListener('click', closeSheet);
 
+  // Swipe down to close, when the sheet is scrolled to the top.
+  let drag = null;
+  sheet.addEventListener('touchstart', (e) => {
+    if (e.target.closest('input[type="range"]')) return;
+    drag = { y: e.touches[0].clientY, dy: 0, on: false };
+  }, { passive: true });
+  sheet.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const dy = e.touches[0].clientY - drag.y;
+    if (!drag.on && dy > 6 && sheet.scrollTop <= 0) drag.on = true;
+    if (!drag.on) return;
+    drag.dy = Math.max(0, dy);
+    sheet.style.transition = 'none';
+    sheet.style.transform = `translateY(${drag.dy}px)`;
+    e.preventDefault();
+  }, { passive: false });
+  const endDrag = () => {
+    if (!drag) return;
+    const { on, dy } = drag;
+    drag = null;
+    if (!on) return;
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    if (dy > 90) closeSheet();
+  };
+  sheet.addEventListener('touchend', endDrag);
+  sheet.addEventListener('touchcancel', endDrag);
+
   // A whale breaching during a session (or its celebration): its song. Not in
   // 'cues' mode, which is meant to be only the pings.
   Scene.onMoment((kind, delay) => {
