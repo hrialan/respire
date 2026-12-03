@@ -215,7 +215,6 @@ body:has(#app[data-state="paused"]) .sea { filter: brightness(0.4) saturate(0.5)
 .backdrop {
   position: fixed;
   inset: 0;
-  bottom: min(0px, calc(100dvh - 100lvh));
   background: rgba(0, 0, 0, 0.55);
   opacity: 0;
   pointer-events: none;
@@ -227,22 +226,27 @@ body:has(#app[data-state="paused"]) .sea { filter: brightness(0.4) saturate(0.5)
   position: fixed;
   left: 0;
   right: 0;
-  bottom: min(0px, calc(100dvh - 100lvh));   /* the canvas uses lvh: reach the real bottom in standalone mode */
+  /* Inside the painted area: iOS home-screen mode (iOS 26) paints nothing below
+     innerHeight, even where 100lvh reaches. The strip under it is handled below. */
+  bottom: 0;
   margin: 0 auto;
   width: 100%;
   max-width: 520px;
-  max-height: 92dvh;
+  max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top) - 8px));
   overflow-y: auto;
   background: var(--sheet);
   border-radius: 22px 22px 0 0;
   padding: 8px 20px max(20px, env(safe-area-inset-bottom));
-  /* The shadow paints the strip below the sheet that iOS standalone can leave uncovered. */
-  box-shadow: 0 80px 0 0 var(--sheet);
   overscroll-behavior: contain;
   transform: translateY(calc(100% + 90px));
   transition: transform 0.45s var(--ease-out);
 }
 .sheet.open { transform: translateY(0); }
+/* While the sheet is open, the page colour (the strip iOS can leave below the
+   sheet) is the sheet's own, so the sheet seems to reach the bottom of the screen.
+   scene.js does the same for theme-color. */
+html:has(.sheet.open),
+html:has(.sheet.open) body { background: var(--sheet); }
 
 .grabber {
   width: 36px;

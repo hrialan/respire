@@ -27,6 +27,8 @@ Respire : une webapp de cohérence cardiaque (PWA), en HTML, CSS et JavaScript, 
 - Safari ne laisse pas un site vibrer pendant une séance. Sur iPhone, c'est le son qui guide.
 - Le son passe par Web Audio et `navigator.audioSession` pour jouer même en mode silencieux. Il doit démarrer suite à un geste de l'utilisateur.
 - Il faut gérer les zones de sécurité (`env(safe-area-inset-*)`, `viewport-fit=cover`) et les unités `dvh`/`lvh`. Les écrans étroits et hauts sont les plus sensibles.
+- **Mode écran d'accueil (iOS 26) : la page n'est dessinée que sur `innerHeight`** (793 pt sur un iPhone de 852 pt), pas jusqu'au bas de l'écran. Rien n'apparaît dessous, même avec `100lvh`, y compris le canvas. Un élément `fixed` placé plus bas est coupé (le bouton OK du panneau Réglages l'était en deux). Reste donc dans `dvh` / `bottom: 0`, et colore la bande restante : pendant que le panneau est ouvert, le fond de la page (`style.css`) et `theme-color` (`syncTheme()` dans `scene.js`) prennent la couleur du panneau. N'essaie pas de corriger ça avec `lvh`.
+- **Tester sur l'iPhone sans déployer** : lance le serveur local, ouvre `http://<IP du Mac>:8000` dans Safari (même Wi-Fi), puis Partager → *Sur l'écran d'accueil*. Cette app de test se met à jour au rechargement (change `CACHE`). Pour mesurer les hauteurs réelles, affiche temporairement `innerHeight`, `100lvh`, `100dvh` et le rect du panneau dans un encart, sans le commiter.
 - Tu ne peux pas tester sur un vrai iPhone. Dis-le quand un correctif concerne iOS, et demande à l'utilisateur de vérifier.
 
 ## Style
