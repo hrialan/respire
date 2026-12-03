@@ -51,17 +51,17 @@ p { margin: 0; }
 .icon-btn {
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--accent-line, transparent);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--accent-bg);
   -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);   /* frosted glass, like the start button */
-  color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);   /* frosted glass in the colour of the moment, like the start button */
+  color: var(--accent);
   display: grid;
   place-items: center;
   transition: background 0.2s, color 0.2s, opacity 0.5s, transform 0.15s;
 }
-.icon-btn:hover { background: rgba(255, 255, 255, 0.14); color: var(--fg); }
+.icon-btn:hover { background: var(--accent-bg-hover); }
 .icon-btn:active { transform: scale(0.92); }
 .icon-btn svg {
   width: 22px;
