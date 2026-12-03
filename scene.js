@@ -1333,7 +1333,9 @@
     ctx.save();
     ctx.translate(cx, level);
     ctx.scale(1, 0.22);
-    glow(0, 0, 0, Math.max(W, R * 3) * 0.75, p.skyB, 0.07 + 0.1 * p.sun);
+    // A wide horizontal light at the waterline. At night it is the soft edge of the
+    // sea; by day it read as a strange bright band, so it all but disappears.
+    glow(0, 0, 0, Math.max(W, R * 3) * 0.75, p.skyB, 0.07 * (1 - 0.85 * p.sun));
     ctx.restore();
 
     drawStars(p, T, level);
