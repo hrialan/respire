@@ -10,6 +10,7 @@
   const app = $('app');
   const phaseEl = $('phase');
   const subEl = $('sub');
+  const giftEl = $('gift');
   const ringProgress = $('ringProgress');
   const sheet = $('sheet');
   const backdrop = $('backdrop');
@@ -259,11 +260,34 @@
     allowSleep();
     setPhase('Séance terminée');
     subEl.textContent = `${mins} min · ${run.cycles} respirations\n${nth} séance aujourd’hui`;
+    showGift({ hour: new Date().getHours(), count, mins });
     run = null;
     track('seance/terminee');
   }
 
+  // The sea's word: a surprise that only exists at the very end.
+  let giftTimer = 0;
+  function clearGift() {
+    clearTimeout(giftTimer);
+    giftEl.textContent = '';
+    giftEl.className = 'gift';
+  }
+  function showGift(session, tier) {
+    clearGift();
+    const g = Words.pick(session, tier);
+    giftTimer = setTimeout(() => {
+      giftEl.className = 'gift ' + ['', 'rare'][g.tier];
+      g.text.split(' ').forEach((w, i) => {
+        const s = document.createElement('span');
+        s.textContent = w;
+        s.style.animationDelay = `${i * 0.22}s`;
+        giftEl.append(s);
+      });
+    }, 2500);
+  }
+
   function goHome() {
+    clearGift();
     if (state === 'countdown' || state === 'running' || state === 'paused') track('seance/interrompue');
     setState('home');
     run = null;
@@ -441,6 +465,16 @@
 
   renderSettings();
   requestAnimationFrame(frame);
+
+  // Test: ?fete plays the end-of-session party (Scene), ?fete=1 forces a gift tier (0, 1).
+  const testFete = new URLSearchParams(location.search).get('fete');
+  if (testFete !== null) {
+    setTimeout(() => {
+      setState('done');
+      setPhase('Séance terminée');
+      showGift({ hour: new Date().getHours(), count: 1, mins: 5 }, testFete === '' ? undefined : Number(testFete));
+    }, 4000);
+  }
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
