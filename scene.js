@@ -161,13 +161,13 @@
   let paletteStale = true;
   let paletteTime = 0;
 
-  // theme-color follows the sky, or the settings sheet while it is open (like
+  // theme-color follows the sky, or the open sheet (settings, guide) (like
   // the page background in style.css). Written only when it changes.
-  const sheetEl = document.getElementById('sheet');
   let themeColor = '';
+  const sheetColor = getComputedStyle(document.documentElement).getPropertyValue('--sheet').trim() || '#0d1328';
   function syncTheme() {
     if (!themeMeta) return;
-    const c = sheetEl && sheetEl.classList.contains('open') ? '#1c1c1e' : rgb(palette.bg);
+    const c = document.querySelector('.sheet.open') ? sheetColor : rgb(palette.bg);
     if (c !== themeColor) themeMeta.setAttribute('content', (themeColor = c));
   }
 

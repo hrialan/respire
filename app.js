@@ -12,7 +12,7 @@
   const subEl = $('sub');
   const giftEl = $('gift');
   const ringProgress = $('ringProgress');
-  const sheet = $('sheet');
+  const sheets = [$('sheet'), $('guide')];   // settings, guide: bottom sheets sharing one backdrop
   const backdrop = $('backdrop');
 
   /* ================= Settings ================= */
@@ -189,6 +189,7 @@
 
   function startSession() {
     if (state !== 'home') return;
+    dismissInstallCard();
     closeSheet();
     if (soundOn()) Ambience.start(settings.sound, Scene.mood());
     keepAwake();
@@ -383,17 +384,22 @@
     if (state === 'home') subEl.textContent = homeSummary();
   }
 
-  function openSheet() {
+  function openSheet(sheet) {
     if (state !== 'home') return;
+    setInstallCard(false);
     sheet.inert = false;
+    sheet.scrollTop = 0;
     sheet.classList.add('open');
     backdrop.classList.add('open');
   }
 
   function closeSheet() {
-    sheet.classList.remove('open');
+    for (const sheet of sheets) {
+      sheet.classList.remove('open');
+      sheet.inert = true;
+    }
     backdrop.classList.remove('open');
-    sheet.inert = true;
+    if (installWanted && state === 'home') setInstallCard(true);
   }
 
   for (const seg of document.querySelectorAll('.seg')) {
@@ -420,37 +426,41 @@
     if (m) $('version').textContent = m[1];
   }).catch(() => {});
 
-  $('settingsBtn').addEventListener('click', openSheet);
+  $('settingsBtn').addEventListener('click', () => openSheet($('sheet')));
+  $('guideBtn').addEventListener('click', () => openSheet($('guide')));
   $('closeSheet').addEventListener('click', closeSheet);
+  $('closeGuide').addEventListener('click', closeSheet);
   backdrop.addEventListener('click', closeSheet);
 
   // Swipe down to close, when the sheet is scrolled to the top.
-  let drag = null;
-  sheet.addEventListener('touchstart', (e) => {
-    if (e.target.closest('input[type="range"]')) return;
-    drag = { y: e.touches[0].clientY, dy: 0, on: false };
-  }, { passive: true });
-  sheet.addEventListener('touchmove', (e) => {
-    if (!drag) return;
-    const dy = e.touches[0].clientY - drag.y;
-    if (!drag.on && dy > 6 && sheet.scrollTop <= 0) drag.on = true;
-    if (!drag.on) return;
-    drag.dy = Math.max(0, dy);
-    sheet.style.transition = 'none';
-    sheet.style.transform = `translateY(${drag.dy}px)`;
-    e.preventDefault();
-  }, { passive: false });
-  const endDrag = () => {
-    if (!drag) return;
-    const { on, dy } = drag;
-    drag = null;
-    if (!on) return;
-    sheet.style.transition = '';
-    sheet.style.transform = '';
-    if (dy > 90) closeSheet();
-  };
-  sheet.addEventListener('touchend', endDrag);
-  sheet.addEventListener('touchcancel', endDrag);
+  for (const sheet of sheets) {
+    let drag = null;
+    sheet.addEventListener('touchstart', (e) => {
+      if (e.target.closest('input[type="range"]')) return;
+      drag = { y: e.touches[0].clientY, dy: 0, on: false };
+    }, { passive: true });
+    sheet.addEventListener('touchmove', (e) => {
+      if (!drag) return;
+      const dy = e.touches[0].clientY - drag.y;
+      if (!drag.on && dy > 6 && sheet.scrollTop <= 0) drag.on = true;
+      if (!drag.on) return;
+      drag.dy = Math.max(0, dy);
+      sheet.style.transition = 'none';
+      sheet.style.transform = `translateY(${drag.dy}px)`;
+      e.preventDefault();
+    }, { passive: false });
+    const endDrag = () => {
+      if (!drag) return;
+      const { on, dy } = drag;
+      drag = null;
+      if (!on) return;
+      sheet.style.transition = '';
+      sheet.style.transform = '';
+      if (dy > 90) closeSheet();
+    };
+    sheet.addEventListener('touchend', endDrag);
+    sheet.addEventListener('touchcancel', endDrag);
+  }
 
   // A whale breaching during a session (or its celebration): its song. Not in
   // 'cues' mode, which is meant to be only the pings.
@@ -458,6 +468,73 @@
     const ambient = settings.sound === 'waves' || settings.sound === 'wind';
     if (kind === 'breach' && ambient && (state === 'running' || state === 'done')) Ambience.whale(delay);
   });
+
+  /* ================= Install hint ================= */
+  // Many people do not know a web app can live on the home screen. Once, a few
+  // seconds after the first visit on a phone (and only if not installed yet), a
+  // bubble says how. It stays until the person closes it. ?installer=ios or
+  // ?installer=android forces it, to test.
+
+  const INSTALL_KEY = 'respire.installHint';
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const isInstalled = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const installCard = $('installCard');
+  const installGo = $('installGo');
+  let installPrompt = null;    // Chrome / Android: the native install dialog, when the browser offers it
+  let installWanted = false;   // the bubble stays until dismissed; a sheet only hides it for a while
+
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+  window.addEventListener('appinstalled', () => { installPrompt = null; dismissInstallCard(); });
+
+  const installVeil = $('installVeil');
+  function setInstallCard(on) {
+    installCard.classList.toggle('show', on);
+    installVeil.classList.toggle('show', on);
+  }
+  function dismissInstallCard() { installWanted = false; setInstallCard(false); }
+
+  async function runNativeInstall() {
+    const prompt = installPrompt;
+    installPrompt = null;
+    prompt.prompt();
+    const { outcome } = await prompt.userChoice.catch(() => ({}));
+    if (outcome) track(`installation/${outcome === 'accepted' ? 'acceptee' : 'refusee'}`);
+  }
+
+  function showInstallCard(os) {
+    installCard.dataset.os = os;
+    installGo.textContent = os === 'android' && installPrompt ? 'Installer' : 'Compris';
+    store.set(INSTALL_KEY, true);
+    track('installation/proposee');
+    installWanted = true;
+    setInstallCard(true);
+  }
+
+  installGo.addEventListener('click', () => {
+    const native = installCard.dataset.os === 'android' && installPrompt;
+    dismissInstallCard();
+    if (native) runNativeInstall();
+  });
+  $('installCardX').addEventListener('click', dismissInstallCard);
+  installVeil.addEventListener('click', dismissInstallCard);
+
+  {
+    const forced = new URLSearchParams(location.search).get('installer');
+    const os = forced ?? (isIOS ? 'ios' : isAndroid ? 'android' : '');
+    const eligible = forced !== null || (os && !isInstalled && !store.get(INSTALL_KEY, false));
+    if (eligible) {
+      // Wait for the arrival animation, and for a quiet home screen.
+      let tries = 0;
+      const attempt = () => {
+        const quiet = state === 'home' && !document.hidden && !sheets.some((el) => el.classList.contains('open'));
+        if (quiet) showInstallCard(os === 'android' ? 'android' : 'ios');
+        else if (++tries < 30) setTimeout(attempt, 2000);
+      };
+      setTimeout(attempt, 4000);
+    }
+  }
 
   /* ================= Controls ================= */
 
@@ -474,7 +551,7 @@
 
   // Space / Enter: start, pause, resume, close. Escape: stop.
   document.addEventListener('keydown', (e) => {
-    if (sheet.classList.contains('open')) {
+    if (sheets.some((el) => el.classList.contains('open'))) {
       if (e.key === 'Escape') closeSheet();
       return;
     }
