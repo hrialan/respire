@@ -21,6 +21,10 @@ Cohérence cardiaque, simplement. Une webapp installable : une mer abstraite dan
 - **Le son (au choix)** : des **vagues** qui se retirent à l'inspiration et déferlent à l'expiration, chacune un peu différente ; ou le **vent**, qui se lève et retombe avec le souffle ; ou seulement les **repères**. À chaque changement de phase, un ping de sonar (une brève impulsion de note pure qui résonne longuement dans l'eau profonde, plus aiguë pour inspirer, plus grave pour expirer) : on peut respirer les yeux fermés. En fond, une nappe d'accords qui s'ouvre à l'inspiration et dont la couleur suit l'heure. À la fin, une cascade de notes cristallines ; quand une baleine saute, son chant lointain. Tout est généré en direct, sans fichier audio, et joue même quand l'iPhone est en mode silencieux.
 - L'écran reste allumé pendant la séance. L'app fonctionne hors ligne et compte tes séances du jour.
 
+**Un guide** : le lien « Avant de commencer » sous *Commencer* ouvre un panneau animé (une petite orbe qui respire, des pastilles qui s'allument tour à tour) qui explique la cohérence cardiaque : l'état d'esprit (se relier à son corps et à ce qui l'entoure, laisser les soucis de côté, méditer), ce que dit la recherche, combien de séances faire (règle 3-6-5) et des conseils.
+
+**Une invitation à l'installer** : la première fois, sur téléphone, quelques secondes après l'ouverture, une bulle au-dessus de *Commencer*, sur un fond flouté, explique qu'on peut mettre Respire sur son écran d'accueil, avec les étapes (Partager → *Sur l'écran d'accueil* sur iPhone ; bouton *Installer* sur Android quand le navigateur le permet). Elle reste jusqu'à *Compris* ou la croix, et ne s'affiche qu'une fois, et jamais dans l'app déjà installée.
+
 **Réglages** : durée (3, 5, 10 ou 15 min), rythme (5·5, 4·6, 4·4 ou personnalisé), ciel, vibration, son.
 
 **Raccourcis** : toucher l'écran pour mettre en pause ou reprendre · Espace pour démarrer ou mettre en pause · Échap pour arrêter.
@@ -45,13 +49,14 @@ Paramètres d'URL utiles pour tester (ils se combinent : `?h=23&moment`) :
 | `?h=19` | force l'heure du ciel (en mode Auto) : `7` aube, `13` jour, `19` couchant, `23` nuit |
 | `?moment` | un moment rare toutes les 25 s (baleine qui saute, vague de plancton lumineux, pluie d'étoiles filantes) |
 | `?fete` | joue la fête de fin de séance 4 s après le chargement |
+| `?installer=ios`, `?installer=android` | affiche l'invitation à installer l'app sur l'écran d'accueil, même sur ordinateur et même si elle a déjà été vue |
 | `?fete=0`, `?fete=1` | comme `?fete`, et force la rareté du mot de fin (commun, rare) |
 
 ### Organisation
 
 | Fichier | Rôle |
 | --- | --- |
-| `index.html` | structure : scène, légende, boutons, panneau de réglages |
+| `index.html` | structure : scène, légende, boutons, panneaux de réglages et de guide |
 | `style.css` | mise en page, panneau de réglages, états (`data-state` sur `#app`), arrivée du texte et du bouton |
 | `app.js` | moteur de séance (machine à états calée sur l'horloge), réglages, vibrations, verrouillage de l'écran |
 | `scene.js` | toute la scène sur un `<canvas>` plein écran : palettes du ciel selon l'heure, vagues, lumière, visiteurs, faune, magie (aura, lucioles, aurore), moments rares, fête de fin. La couleur d'accent de l'interface suit la palette |
@@ -85,6 +90,7 @@ En plus des pages vues, l'app envoie ces événements :
 | `seance/terminee` | quand la séance va jusqu'au bout |
 | `seance/interrompue` | quand on arrête avant la fin |
 | `mode/app` · `mode/web` | depuis l'app installée ou depuis le navigateur |
+| `installation/proposee` · `installation/acceptee` · `installation/refusee` | l'invitation à installer a été montrée ; le choix dans la boîte d'installation d'Android |
 | `reglages/duree-…`, `reglages/rythme-…`, `reglages/ciel-…`, `reglages/son-…`, `reglages/vibration-…` | les réglages au lancement |
 
 Les visites depuis `localhost` ne sont pas comptées. Si le script est bloqué ou si l'on est hors ligne, l'app fonctionne normalement.

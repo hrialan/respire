@@ -7,10 +7,7 @@
   --accent-bg: rgba(110, 200, 235, 0.15);
   --accent-bg-hover: rgba(110, 200, 235, 0.23);
   --accent-glow: rgba(110, 200, 235, 0.4);
-  --sheet: #1c1c1e;
-  --control: rgba(118, 118, 128, 0.24);
-  --control-on: #636366;
-  --row: #2c2c2e;
+  --sheet: #0d1328;   /* deep blue, in tune with the night sea; read by scene.js for theme-color */
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: dark;
 }
@@ -54,17 +51,17 @@ p { margin: 0; }
 .icon-btn {
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--accent-line, transparent);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--accent-bg);
   -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);   /* frosted glass, like the start button */
-  color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);   /* frosted glass in the colour of the moment, like the start button */
+  color: var(--accent);
   display: grid;
   place-items: center;
   transition: background 0.2s, color 0.2s, opacity 0.5s, transform 0.15s;
 }
-.icon-btn:hover { background: rgba(255, 255, 255, 0.14); color: var(--fg); }
+.icon-btn:hover { background: var(--accent-bg-hover); }
 .icon-btn:active { transform: scale(0.92); }
 .icon-btn svg {
   width: 22px;
@@ -181,6 +178,44 @@ body:has(#app[data-state="paused"]) .sea { filter: brightness(0.4) saturate(0.5)
 }
 .bottom > * { grid-area: 1 / 1; }
 
+/* Start button centred, with a quiet text link under it that opens the guide. */
+.start-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.start-row .primary { width: min(320px, 100%); }
+.help-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--accent);
+  opacity: 0.75;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.2s, transform 0.15s;
+}
+.help-link:hover { opacity: 1; }
+.help-link:active { transform: scale(0.96); }
+.help-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.help-link svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .primary {
   width: min(320px, 100%);
   height: 56px;
@@ -210,12 +245,12 @@ body:has(#app[data-state="paused"]) .sea { filter: brightness(0.4) saturate(0.5)
 }
 #app.show-hint[data-state="running"] .hint { opacity: 1; }
 
-/* ---------- Settings sheet ---------- */
+/* ---------- Sheets (settings, guide) ---------- */
 
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(2, 4, 16, 0.6);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s;
@@ -234,42 +269,75 @@ body:has(#app[data-state="paused"]) .sea { filter: brightness(0.4) saturate(0.5)
   max-width: 520px;
   max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top) - 8px));
   overflow-y: auto;
-  background: var(--sheet);
-  border-radius: 22px 22px 0 0;
-  padding: 8px 20px max(20px, env(safe-area-inset-bottom));
+  /* A faint light at the top, over a solid deep blue. The bottom
+     stays exactly var(--sheet): the page colour below the sheet matches it. */
+  background:
+    radial-gradient(120% 180px at 50% 0, rgba(255, 255, 255, 0.04), transparent 80%),
+    var(--sheet);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.1), 0 -20px 50px rgba(0, 0, 0, 0.4);
+  padding: 8px 18px max(20px, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
   transform: translateY(calc(100% + 90px));
-  transition: transform 0.45s var(--ease-out);
+  transition: transform 0.55s var(--ease-out);
 }
 .sheet.open { transform: translateY(0); }
-/* While the sheet is open, the page colour (the strip iOS can leave below the
+/* While a sheet is open, the page colour (the strip iOS can leave below the
    sheet) is the sheet's own, so the sheet seems to reach the bottom of the screen.
    scene.js does the same for theme-color. */
 html:has(.sheet.open),
 html:has(.sheet.open) body { background: var(--sheet); }
 
 .grabber {
-  width: 36px;
+  width: 38px;
   height: 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.2);
-  margin: 0 auto 14px;
+  background: rgba(255, 255, 255, 0.22);
+  margin: 0 auto 16px;
 }
 .sheet h2 {
   margin: 0 0 18px;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   text-align: center;
 }
 
-.group { margin-bottom: 22px; }
+/* Content rises in, one block after the other, each time a sheet opens. */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.sheet.open .reveal {
+  animation: rise 0.8s var(--ease-out) both;
+  animation-delay: calc(0.18s + var(--i, 0) * 0.07s);
+}
+
+/* A block = one glass card */
+.group {
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+}
 .group-label {
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   color: var(--muted);
-  margin: 0 4px 8px;
+  margin: 0 2px 12px;
+}
+.group-label svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .group-label .muted { text-transform: none; letter-spacing: 0; font-weight: 400; opacity: 0.7; }
 
@@ -278,22 +346,28 @@ html:has(.sheet.open) body { background: var(--sheet); }
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 2px;
-  padding: 2px;
-  border-radius: 10px;
-  background: var(--control);
+  padding: 3px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 .seg button {
-  height: 34px;
+  height: 38px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 11px;
   background: transparent;
+  color: var(--muted);
   font-size: 14px;
   font-weight: 500;
-  transition: background 0.25s;
+  transition: background 0.3s, color 0.3s, box-shadow 0.3s;
 }
-.seg button.active { background: var(--control-on); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.seg button.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line, transparent);
+}
 
-.custom { margin-top: 14px; display: grid; gap: 10px; padding: 0 4px; }
+.custom { margin-top: 14px; display: grid; gap: 10px; padding: 0 2px; }
 .custom[hidden] { display: none; }
 .range-row {
   display: grid;
@@ -316,27 +390,27 @@ input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; backgro
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 24px; height: 24px; margin-top: -10px;
-  border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 5px var(--accent-bg), 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 input[type="range"]::-moz-range-thumb {
   width: 24px; height: 24px; border: 0;
-  border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 5px var(--accent-bg), 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-.note { margin: 10px 4px 0; font-size: 13px; color: var(--muted); }
+.note { margin: 12px 2px 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .note[hidden] { display: none; }
 
-.list { border-radius: 12px; overflow: hidden; background: var(--row); }
 .row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 50px;
-  padding: 0 14px 0 16px;
+  min-height: 34px;
+  padding: 0 2px;
   font-size: 16px;
   cursor: pointer;
 }
-.row + .row { border-top: 0.5px solid rgba(255, 255, 255, 0.1); }
 
 .toggle {
   -webkit-appearance: none;
@@ -362,13 +436,263 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
   transition: transform 0.25s var(--ease-out);
 }
-.toggle:checked { background: #2f9fc4; }
+.toggle:checked { background: #2f9fc4; background: color-mix(in srgb, var(--accent) 65%, #0d1328); }
 .toggle:checked::before { transform: translateX(20px); }
 .toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.sheet-ok { display: block; margin: 24px auto 4px; }
+.sheet-ok { display: block; margin: 20px auto 4px; }
 .sheet-foot { margin: 14px 0 0; text-align: center; font-size: 12px; color: var(--faint); }
 .sheet-foot a { color: inherit; text-underline-offset: 2px; }
+
+/* ---------- Guide: "Avant de commencer" ---------- */
+
+.guide .group-label { color: var(--accent); }
+
+.g-hero { text-align: center; padding: 4px 0 6px; }
+.g-hero h2 { margin-bottom: 10px; }
+.lead { margin: 0 10px 18px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+
+/* From an irregular rhythm to a coherent one: a trace that draws itself. */
+.trace {
+  margin: 0 0 12px;
+  padding: 16px 16px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+}
+.trace svg { display: block; width: 100%; height: auto; overflow: visible; }
+.trace path {
+  fill: none;
+  stroke: url(#traceGrad);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.trace-mid { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; stroke-dasharray: 2 5; }
+.trace figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+.trace figcaption span:last-child { color: var(--accent); }
+@keyframes g-draw { from { stroke-dashoffset: 1; } }
+@keyframes g-fade { from { opacity: 0; } }
+.sheet.open .trace path { animation: g-draw 2.8s cubic-bezier(0.45, 0, 0.2, 1) 0.5s backwards; }
+.sheet.open .trace figcaption { animation: g-fade 1s ease 1.4s backwards; }
+
+.prose { margin: 0 2px 12px; font-size: 15px; line-height: 1.55; color: rgba(245, 245, 247, 0.86); }
+.prose:last-child, .fine:last-child { margin-bottom: 0; }
+.fine { margin: 12px 2px 0; font-size: 13px; line-height: 1.5; font-style: italic; color: var(--muted); }
+
+/* What to pay attention to: the chips light up one after the other. */
+.senses { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.senses span {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: rgba(245, 245, 247, 0.7);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+@keyframes g-attend {
+  0%, 20% { color: #fff; background: var(--accent-bg); border-color: var(--accent-line); }
+  34%, 100% { color: rgba(245, 245, 247, 0.7); background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); }
+}
+.sheet.open .senses span { animation: g-attend 12s ease-in-out calc(1.2s + var(--k) * 2s) infinite backwards; }
+
+/* Benefits and tips: a tick that draws itself, row after row. */
+.ticks { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 11px; }
+.ticks li {
+  position: relative;
+  padding-left: 30px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(245, 245, 247, 0.86);
+}
+.ticks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line, transparent);
+}
+.ticks li::after {
+  content: "";
+  position: absolute;
+  left: 6.5px;
+  top: 7.5px;
+  width: 7px;
+  height: 4px;
+  border-left: 1.7px solid var(--accent);
+  border-bottom: 1.7px solid var(--accent);
+  transform: rotate(-45deg);
+}
+@keyframes g-slide { from { opacity: 0; transform: translateX(-10px); } }
+.sheet.open .ticks li { animation: g-slide 0.7s var(--ease-out) calc(0.5s + var(--i, 0) * 0.07s + var(--k) * 0.08s) backwards; }
+
+/* 3 · 6 · 5 */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.tiles > div {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  align-content: start;
+  padding: 14px 6px 12px;
+  border-radius: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.tiles b { font-size: 38px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: var(--accent); }
+.tiles span { font-size: 12px; line-height: 1.3; color: var(--muted); }
+@keyframes g-pop { from { opacity: 0; transform: scale(0.85); } }
+.sheet.open .tiles > div { animation: g-pop 0.8s var(--ease-out) calc(0.7s + var(--k) * 0.12s) backwards; }
+
+/* The three moments of the day, on a line; the dots ping in turn. */
+.day { position: relative; display: flex; justify-content: space-between; margin: 0 6px 16px; padding-top: 2px; }
+.day-line { position: absolute; left: 14%; right: 14%; top: 9px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-line, rgba(255,255,255,.2)), transparent); }
+.day span { position: relative; flex: 1; display: grid; justify-items: center; gap: 8px; font-size: 12px; color: var(--muted); text-align: center; }
+.day b { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg); }
+@keyframes g-ping {
+  0% { box-shadow: 0 0 0 4px var(--accent-bg); }
+  25% { box-shadow: 0 0 0 4px var(--accent-bg), 0 0 0 4px var(--accent-line); }
+  60%, 100% { box-shadow: 0 0 0 4px var(--accent-bg), 0 0 0 11px transparent; }
+}
+.sheet.open .day b { animation: g-ping 6s ease-out calc(1.4s + var(--k) * 2s) infinite backwards; }
+
+/* The invitation: a bubble in the lower part of the screen, above the start
+   button, with everything else blurred behind it so the eye goes there. It stays
+   until the person answers. */
+.install-veil {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background: rgba(3, 6, 22, 0.38);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0s 0.6s;
+}
+.install-veil.show { opacity: 1; visibility: visible; transition: opacity 0.6s; }
+.install-card {
+  position: fixed;
+  z-index: 2;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 96px + 14px);
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  max-width: 400px;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+  padding: 16px 16px 14px;
+  border-radius: 24px;
+  background: rgba(10, 16, 40, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px);
+  transition: opacity 0.6s, transform 0.7s var(--ease-out), visibility 0s 0.7s;
+}
+.install-card.show {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.6s, transform 0.7s var(--ease-out);
+}
+.ic-head { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding-right: 26px; }
+.ic-icon { width: 44px; height: 44px; border-radius: 11px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.ic-text { display: grid; gap: 4px; text-align: left; }
+.ic-text b { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.ic-text span { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.ic-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.ic-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.ic-ok {
+  height: 44px;
+  border: 1px solid var(--accent-line, transparent);
+  border-radius: 22px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.ic-ok:hover { background: var(--accent-bg-hover); }
+.ic-ok:active { transform: scale(0.98); }
+.ic-ok:focus-visible, .ic-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.steps { list-style: none; margin: 0; padding: 12px 12px; display: grid; gap: 11px; text-align: left; counter-reset: step; border-radius: 16px; background: rgba(255, 255, 255, 0.05); }
+.steps li {
+  position: relative;
+  padding-left: 36px;
+  min-height: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 5px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(245, 245, 247, 0.88);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line, transparent);
+}
+.steps li > span { flex: 1 1 120px; }
+.steps b { font-weight: 600; color: var(--fg); }
+.steps .share { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); }
+.steps .share svg { width: 17px; height: 17px; fill: none; stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Only the steps of the platform in use (data-os, set by app.js). */
+.install-card:not([data-os="ios"]) .only-ios,
+.install-card:not([data-os="android"]) .only-android { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .install-card, .install-card.show { transform: none; transition-duration: 0.01s; }
+  .install-veil, .install-veil.show { transition-duration: 0.01s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet.open .reveal, .sheet.open .ticks li, .sheet.open .tiles > div { animation: none; }
+  .sheet.open .trace path, .sheet.open .trace figcaption,
+  .sheet.open .senses span, .sheet.open .day b { animation: none; }
+}
 
 /* ---------- Motion ---------- */
 
