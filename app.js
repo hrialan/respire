@@ -414,6 +414,12 @@
     haptic('in');
   });
 
+  // Version shown in the sheet footer: the CACHE number of sw.js, the single place it is bumped.
+  fetch('sw.js').then((r) => r.text()).then((t) => {
+    const m = /CACHE = 'respire-(v\d+)'/.exec(t);
+    if (m) $('version').textContent = m[1];
+  }).catch(() => {});
+
   $('settingsBtn').addEventListener('click', openSheet);
   $('closeSheet').addEventListener('click', closeSheet);
   backdrop.addEventListener('click', closeSheet);

@@ -6,7 +6,7 @@
 // Offline, or if the network takes more than 3 s, the cached copy is served.
 //
 // When adding a file to the app, list it in ASSETS and bump CACHE.
-const CACHE = 'respire-v18';
+const CACHE = 'respire-v19';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
   './audio.js',
   './words.js',
   './app.js',
+  './sw.js',   // read by app.js to show the version
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
