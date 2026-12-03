@@ -161,6 +161,16 @@
   let paletteStale = true;
   let paletteTime = 0;
 
+  // theme-color follows the sky, or the settings sheet while it is open (like
+  // the page background in style.css). Written only when it changes.
+  const sheetEl = document.getElementById('sheet');
+  let themeColor = '';
+  function syncTheme() {
+    if (!themeMeta) return;
+    const c = sheetEl && sheetEl.classList.contains('open') ? '#1c1c1e' : rgb(palette.bg);
+    if (c !== themeColor) themeMeta.setAttribute('content', (themeColor = c));
+  }
+
   function refreshPalette(t) {
     if (!paletteStale && t - paletteTime < 30) return;
     let hour = PRESET_HOURS[skyMode];
@@ -171,7 +181,6 @@
     palette = paletteAt(hour);
     paletteStale = false;
     paletteTime = t;
-    if (themeMeta) themeMeta.setAttribute('content', rgb(palette.bg));
     // Page background matches the scene, so any strip the canvas does not
     // reach (under Safari's bars, the home indicator) never shows as black.
     const root = document.documentElement.style;
@@ -1578,6 +1587,7 @@
     placeOrb();
     breath = clamp(breath, 0, 1);
     refreshPalette(t);
+    syncTheme();
     const p = palette;
     const T = reduceMotion ? t * 0.3 : t;
     if (tStart === null) tStart = t;
