@@ -6,7 +6,7 @@
 // Offline, or if the network takes more than 3 s, the cached copy is served.
 //
 // When adding a file to the app, list it in ASSETS and bump CACHE.
-const CACHE = 'respire-v28';
+const CACHE = 'respire-v29';
 const ASSETS = [
   './',
   './index.html',
@@ -35,7 +35,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // The origin is shared with other apps (lumos): only touch Respire caches.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('respire-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
